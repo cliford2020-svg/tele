@@ -12,9 +12,9 @@ var Fondo = (function () {
       if (!ks.length) ks = Object.keys(g).filter(function (x) { return g[x].length; });
       ks.sort(function (a, b) { return g[b].length - g[a].length; }); ultimo = ks[0]; cola.push(g[ultimo].pop()); }
   }
-  function cargar(e) { if (!cola.length) barajar(); e.src = 'videos/' + cola.shift() + '.mp4'; e.load(); }
+  function cargar(e) { if (!cola.length) barajar(); e.listo = false; Guardado('videos/' + cola.shift() + '.mp4', function (s) { soltar(e.src); e.src = s; e.load(); e.listo = true; if (e === v[act]) e.play().catch(function () {}); }); }
   function cambiar() {
-    if (cambiando) return; cambiando = true; avance = Date.now();
+    if (cambiando || !v[1 - act].listo) return; cambiando = true; avance = Date.now();
     var a = v[act], b = v[1 - act], p = b.play();
     function listo() { avance = Date.now(); b.classList.add('ver'); b.style.zIndex = 1; a.style.zIndex = 0; a.classList.remove('ver'); act = 1 - act;
       setTimeout(function () { a.pause(); cargar(a); cambiando = false; }, 900); }
@@ -23,13 +23,15 @@ var Fondo = (function () {
   // Modo tele: muchas teles mueven un solo video a la vez. Entre uno y otro se muestra la foto inicial del siguiente.
   var TELE = /[?&]simple/.test(location.search) || /VIDAA|Hisense|HbbTV|Smart-?TV|Tizen|Web0S|webOS|BRAVIA|AFT|GoogleTV|Android TV|CrKey/i.test(navigator.userAgent);
   function simple(forzado) {
-    var e = v[0], f = document.createElement('img'), ocupado = false, ult = -1, t = Date.now();
+    var e = v[0], f = document.createElement('img'), ocupado = false, ult = -1, t = Date.now(), prox = null;
     v[1].parentNode.removeChild(v[1]); f.className = 'fondo'; f.alt = ''; f.style.zIndex = 2; e.parentNode.insertBefore(f, e.nextSibling); e.classList.add('ver');
+    function preparar() { if (forzado) cola = [forzado]; else if (!cola.length) barajar();
+      var p = prox = { n: cola.shift(), src: '' }; Guardado('videos/' + p.n + '.mp4', function (s) { p.src = s; if (p.espera) p.espera(); }); }
     function sigue() { if (ocupado) return; ocupado = true; t = Date.now();
-      if (forzado) cola = [forzado]; else if (!cola.length) barajar();
-      var n = cola.shift(), hecho = false;
+      if (!prox) preparar(); var p = prox, n = p.n, hecho = false;
       function tapar() { if (hecho) return; hecho = true; f.classList.add('ver');
-        setTimeout(function () { e.src = 'videos/' + n + '.mp4'; e.load(); var p = e.play(); if (p) p.catch(function () {}); t = Date.now(); ult = -1; ocupado = false; }, 750); }
+        setTimeout(function () { if (p.src) poner(); else p.espera = poner; }, 750); }
+      function poner() { soltar(e.src); e.src = p.src; e.load(); var r = e.play(); if (r) r.catch(function () {}); t = Date.now(); ult = -1; ocupado = false; preparar(); }
       f.onload = tapar; f.onerror = tapar; f.src = 'portadas/' + n + '.jpg'; setTimeout(tapar, 4000); }
     sigue();
     setInterval(function () { if (ocupado) return;
