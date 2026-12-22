@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Clínica Carrera, sala de espera</title>
+<link rel="icon" href="fotos/logo.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tele.css">
+</head>
+<body>
+<video class="fondo" muted playsinline preload="auto"></video>
+<video class="fondo" muted playsinline preload="auto"></video>
+<div id="tele">
+  <div id="sombra"></div>
+  <div id="logo" role="img" aria-label="Carrera Clínica Dental"></div>
+  <div id="reloj"><div id="hora"></div><div id="fecha"></div></div>
+  <div id="ola" aria-live="off">
+    <div id="velo"></div>
+    <main id="mensaje"></main>
+  </div>
+  <div id="musica">
+    <div id="botones">
+      <button id="b-pausa" type="button">Pausar</button>
+      <button id="b-menos" type="button" aria-label="Bajar volumen">−</button>
+      <button id="b-mas" type="button" aria-label="Subir volumen">+</button>
+      <button id="b-sig" type="button">Siguiente</button>
+    </div>
+    <span id="barras" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span id="pista"></span>
+  </div>
+</div>
+<script src="mensajes.js"></script>
+<script src="videos.js"></script>
+<script src="musica.js"></script>
+<script src="tele.js"></script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});</script>
+</body>
+</html>
